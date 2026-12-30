@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NOFAP" />
+  <title>NOFAP</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%2309090b'/%3E%3Cpath d='M256 112 A144 144 0 1 1 128 322' fill='none' stroke='%2310b981' stroke-width='28' stroke-linecap='round'/%3E%3Cpath d='M206 286 L256 202 L306 286' fill='none' stroke='%23fafafa' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #111114;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-hover: rgba(255, 255, 255, 0.16);
+      --text: #fafafa;
+      --muted: #8a8a93;
+      --dim: #52525b;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(circle at 50% 28%, rgba(16, 185, 129, 0.075), transparent 55%);
+    }
+
+    /* Minimal Brand Topbar */
+    .topbar {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text);
+    }
+
+    .brand svg { width: 24px; height: 24px; display: block; }
+
+    .offline-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--dim);
+      font-weight: 500;
+    }
+    .offline-dot i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    /* Main Centered Workspace */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 20px calc(108px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeUp 0.2s ease;
+    }
+    .view.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* TAB 1: COUNTDOWN */
+    .countdown-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      padding: 12px 0;
+    }
+
+    .ring-box {
+      position: relative;
+      width: min(74vw, 290px);
+      height: min(74vw, 290px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 6; }
+    .ring-fill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+
+    .counter-center {
+      position: relative;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 0 18px;
+    }
+
+    .days-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .days-value {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(54px, 15vw, 76px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .hms-value {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .meta-line { font-size: 12.5px; color: var(--dim); text-align: center; }
+    .meta-line b { color: var(--muted); font-weight: 600; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .btn:hover { background: #18181b; border-color: var(--line-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #04160f; font-weight: 700; }
+    .btn-primary:hover { background: #34d399; border-color: #34d399; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #f87171; border-color: #f87171; }
+    .btn-danger-soft { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); min-height: 38px; font-size: 12.5px; }
+    .btn-ghost:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+
+    .hidden { display: none !important; }
+
+    /* Card Surface */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-gap { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+
+    /* TAB 2: CALENDAR */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-title { font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
+    .cal-nav { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #09090b;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--line-hover); }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-weekdays span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dim);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .cal-cell.empty { background: transparent; cursor: default; }
+    .cal-cell.clean { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .cal-cell.relapse { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    .cal-cell.today { border-color: var(--accent); color: var(--text); font-weight: 700; box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25); }
+    .cal-cell.selected { outline: 2px solid var(--text); outline-offset: -2px; }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+
+    .cal-detail {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-detail strong { color: var(--text); font-weight: 600; }
+
+    /* TAB 3: SETTINGS */
+    .field-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg button {
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #09090b;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--accent);
+    }
+
+    .input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #09090b;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      outline: none;
+      color-scheme: dark;
+    }
+    .input:focus { border-color: rgba(16, 185, 129, 0.55); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .confirm-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      font-size: 12.5px;
+      color: #fecaca;
+    }
+    .confirm-box.show { display: flex; }
+
+    /* Bottom Navigation Bar (3 Portions) */
+    .bottom-bar {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: 22px;
+      background: rgba(17, 17, 20, 0.88);
+      border: 1px solid var(--line-hover);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Reset Confirmation Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 350px;
+      background: var(--card);
+      border: 1px solid var(--line-hover);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-title { font-size: 15.5px; font-weight: 700; }
+    .modal-text { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+    .toast {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 80;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #18181b;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (min-width: 768px) {
+      .topbar { padding: 28px 20px 10px; }
+      .ring-box { width: 310px; height: 310px; }
+      .days-value { font-size: 82px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="116" fill="#141418"/>
+        <circle cx="256" cy="256" r="144" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="26"/>
+        <path d="M 256 112 A 144 144 0 1 1 128 322" fill="none" stroke="#10b981" stroke-width="26" stroke-linecap="round"/>
+        <path d="M 206 286 L 256 202 L 306 286" fill="none" stroke="#fafafa" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>NOFAP</span>
+    </div>
+    <span class="offline-dot"><i></i><span id="offlineText">অফলাইন</span></span>
+  </header>
+
+  <main class="workspace">
+    <!-- 1. COUNTDOWN VIEW -->
+    <section id="view-countdown" class="view active">
+      <div class="countdown-stage">
+        <div class="ring-box">
+          <svg class="ring-svg" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="ring-track" cx="120" cy="120" r="108" />
+            <circle id="ringFill" class="ring-fill" cx="120" cy="120" r="108" stroke-dasharray="678.58" stroke-dashoffset="678.58" />
+          </svg>
+          <div class="counter-center">
+            <div id="daysLabel" class="days-label">হস্তমৈথুনমুক্ত দিন</div>
+            <div id="daysValue" class="days-value">০</div>
+            <div id="hmsValue" class="hms-value">00:00:00</div>
+          </div>
+        </div>
+
+        <div id="metaLine" class="meta-line">সর্বোচ্চ: <b>০</b> · রিসেট: <b>০</b></div>
+
+        <div class="actions">
+          <button id="resetBtn" class="btn">হস্তমৈথুন হয়েছে (রিসেট)</button>
+          <button id="installBtn" class="btn btn-ghost hidden">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="installLabel">অ্যাপ ইনস্টল</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CALENDAR VIEW -->
+    <section id="view-calendar" class="view">
+      <div class="card-gap">
+        <div class="card">
+          <div class="cal-head">
+            <div id="calTitle" class="cal-title"></div>
+            <div class="cal-nav">
+              <button id="calPrevBtn" class="icon-btn" aria-label="Previous month">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button id="calNextBtn" class="icon-btn" aria-label="Next month">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="calWeekdays" class="cal-weekdays"></div>
+          <div id="calGrid" class="cal-grid"></div>
+
+          <div class="cal-legend">
+            <span><i class="dot" style="background:rgba(16,185,129,0.55)"></i><span id="legClean">মুক্ত দিন</span></span>
+            <span><i class="dot" style="background:rgba(239,68,68,0.75)"></i><span id="legReset">হস্তমৈথুন হয়েছে</span></span>
+            <span><i class="dot" style="border:1.5px solid var(--accent)"></i><span id="legToday">আজ</span></span>
+          </div>
+        </div>
+
+        <div id="calDetail" class="cal-detail">
+          <span id="calDetailDate">—</span>
+          <strong id="calDetailStatus">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SETTINGS VIEW -->
+    <section id="view-settings" class="view">
+      <div class="card-gap">
+        <div class="card">
+          <div>
+            <label id="langLabel" class="field-label">ভাষা</label>
+            <div class="seg">
+              <button id="langBn" type="button">বাংলা</button>
+              <button id="langEn" type="button">English</button>
+            </div>
+          </div>
+
+          <div>
+            <label id="startLabel" class="field-label" for="startInput">শুরুর সময়</label>
+            <input id="startInput" class="input" type="datetime-local" />
+            <button id="saveStartBtn" class="btn btn-primary" style="margin-top:10px;">সময় সেভ করুন</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <label id="backupLabel" class="field-label">ব্যাকআপ ও রিকভারি (JSON)</label>
+          <div class="row-2">
+            <button id="exportBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="exportLabel">এক্সপোর্ট</span>
+            </button>
+            <button id="importBtn" class="btn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="importLabel">ইমপোর্ট</span>
+            </button>
+          </div>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+          <div id="storageInfo" class="meta-line" style="text-align:left;">IndexedDB + Local</div>
+        </div>
+
+        <div class="card">
+          <button id="wipeBtn" class="btn btn-danger-soft">সব ডেটা মুছে ফেলুন</button>
+          <div id="wipeConfirm" class="confirm-box">
+            <span id="wipeText">স্ট্রিক, ক্যালেন্ডার ও সব রেকর্ড মুছে যাবে। নিশ্চিত?</span>
+            <div class="row-2">
+              <button id="wipeCancelBtn" class="btn" style="min-height:40px;">না</button>
+              <button id="wipeYesBtn" class="btn btn-danger" style="min-height:40px;">মুছে ফেলুন</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3-Portion Bottom Navigation Bar -->
+  <nav class="bottom-bar" aria-label="Bottom Navigation">
+    <button class="tab-btn active" data-tab="countdown">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span id="tabCountdown">কাউন্টডাউন</span>
+    </button>
+    <button class="tab-btn" data-tab="calendar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span id="tabCalendar">ক্যালেন্ডার</span>
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span id="tabSettings">সেটিংস</span>
+    </button>
+  </nav>
+
+  <!-- Minimal Reset Modal -->
+  <div id="resetModal" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div id="resetModalTitle" class="modal-title">রিসেট নিশ্চিত করুন</div>
+      <p id="resetModalText" class="modal-text">হস্তমৈথুন হয়েছে? কাউন্টডাউন শূন্য থেকে শুরু হবে এবং ক্যালেন্ডারে আজকের দিন চিহ্নিত হবে।</p>
+      <div class="row-2">
+        <button id="cancelResetBtn" class="btn">না</button>
+        <button id="confirmResetBtn" class="btn btn-danger">রিসেট</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KEY = 'nofap_min_v3';
+      const CIRC = 2 * Math.PI * 108;
+      const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+      const TXT = {
+        bn: {
+          offline: 'অফলাইন',
+          online: 'রেডি',
+          daysLabel: 'হস্তমৈথুনমুক্ত দিন',
+          best: 'সর্বোচ্চ',
+          resets: 'রিসেট',
+          resetBtn: 'হস্তমৈথুন হয়েছে (রিসেট)',
+          install: 'অ্যাপ ইনস্টল',
+          tabCountdown: 'কাউন্টডাউন',
+          tabCalendar: 'ক্যালেন্ডার',
+          tabSettings: 'সেটিংস',
+          lang: 'ভাষা',
+          start: 'শুরুর সময়',
+          saveStart: 'সময় সেভ করুন',
+          wipe: 'সব ডেটা মুছে ফেলুন',
+          wipeText: 'স্ট্রিক, ক্যালেন্ডার ও সব রেকর্ড মুছে যাবে। নিশ্চিত?',
+          no: 'না',
+          yesErase: 'মুছে ফেলুন',
+          yesReset: 'রিসেট',
+          resetTitle: 'রিসেট নিশ্চিত করুন',
+          resetText: 'হস্তমৈথুন হয়েছে? কাউন্টডাউন শূন্য থেকে শুরু হবে এবং ক্যালেন্ডারে আজকের দিন চিহ্নিত হবে।',
+          legClean: 'মুক্ত দিন',
+          legReset: 'হস্তমৈথুন হয়েছে',
+          legToday: 'আজ',
+          statusClean: 'হস্তমৈথুনমুক্ত',
+          statusRelapse: 'হস্তমৈথুন হয়েছে',
+          statusFuture: 'আগামী দিন',
+          statusNone: 'কোনো রেকর্ড নেই',
+          savedToast: 'সেভ হয়েছে',
+          resetToast: 'কাউন্টডাউন রিসেট হয়েছে',
+          wipedToast: 'সব ডেটা মুছে ফেলা হয়েছে',
+          backupLabel: 'ব্যাকআপ ও রিকভারি (JSON)',
+          exportLabel: 'এক্সপোর্ট',
+          importLabel: 'ইমপোর্ট',
+          exportedToast: 'JSON ব্যাকআপ ডাউনলোড হয়েছে',
+          importedToast: 'সব ডেটা সফলভাবে রিকভার হয়েছে',
+          badJsonToast: 'সঠিক JSON ব্যাকআপ ফাইল নয়',
+          storageBoth: 'স্টোরেজ: IndexedDB + Local ব্যাকআপ চালু',
+          storageLocal: 'স্টোরেজ: Local ব্যাকআপ চালু',
+          weekdays: ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি']
+        },
+        en: {
+          offline: 'Offline',
+          online: 'Ready',
+          daysLabel: 'Days Without Masturbation',
+          best: 'Best',
+          resets: 'Resets',
+          resetBtn: 'Masturbated (Reset)',
+          install: 'Install App',
+          tabCountdown: 'Countdown',
+          tabCalendar: 'Calendar',
+          tabSettings: 'Settings',
+          lang: 'Language',
+          start: 'Start Time',
+          saveStart: 'Save Start Time',
+          wipe: 'Erase All Data',
+          wipeText: 'This deletes your streak, calendar history, and resets.',
+          no: 'Cancel',
+          yesErase: 'Erase',
+          yesReset: 'Reset',
+          resetTitle: 'Confirm Reset',
+          resetText: 'Masturbated? Counter resets to zero and marks today on the calendar.',
+          legClean: 'Clean day',
+          legReset: 'Masturbated',
+          legToday: 'Today',
+          statusClean: 'Clean',
+          statusRelapse: 'Masturbated',
+          statusFuture: 'Upcoming',
+          statusNone: 'No record',
+          savedToast: 'Saved',
+          resetToast: 'Counter reset',
+          wipedToast: 'All data erased',
+          backupLabel: 'Backup & Recovery (JSON)',
+          exportLabel: 'Export',
+          importLabel: 'Import',
+          exportedToast: 'JSON backup downloaded',
+          importedToast: 'Data recovered successfully',
+          badJsonToast: 'Invalid JSON backup file',
+          storageBoth: 'Storage: IndexedDB + Local active',
+          storageLocal: 'Storage: Local fallback active',
+          weekdays: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+        }
+      };
+
+      const defaultState = () => ({
+        start: Date.now(),
+        best: 0,
+        resets: 0,
+        relapseDates: [],
+        lang: 'bn'
+      });
+
+      const DB_NAME = 'nofap_recovery_db';
+      const STORE = 'kv';
+      let idbReady = false;
+
+      function normalizeState(s) {
+        if (!s || typeof s.start !== 'number' || !Number.isFinite(s.start)) return null;
+        return {
+          start: s.start,
+          best: typeof s.best === 'number' && Number.isFinite(s.best) ? s.best : 0,
+          resets: typeof s.resets === 'number' && Number.isFinite(s.resets) ? s.resets : 0,
+          relapseDates: Array.isArray(s.relapseDates) ? s.relapseDates.filter((x) => typeof x === 'string') : [],
+          lang: s.lang === 'en' ? 'en' : 'bn'
+        };
+      }
+
+      function readLocal() {
+        try { return normalizeState(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return null; }
+      }
+
+      function writeLocal(data) {
+        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+      }
+
+      function openIDB() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function readIDB() {
+        const db = await openIDB();
+        if (!db) return null;
+        idbReady = true;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).get(KEY);
+            req.onsuccess = () => resolve(normalizeState(req.result));
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function writeIDB(data) {
+        const db = await openIDB();
+        if (!db) return;
+        idbReady = true;
+        try {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(data, KEY);
+        } catch (e) {}
+      }
+
+      const load = () => readLocal() || defaultState();
+
+      const save = () => {
+        writeLocal(state);
+        writeIDB(state);
+      };
+
+      let state = load();
+      let deferredPrompt = null;
+      let toastTimer = null;
+      const nowInit = new Date();
+      let calYear = nowInit.getFullYear();
+      let calMonth = nowInit.getMonth();
+      let selectedDateKey = null;
+
+      const $ = (id) => document.getElementById(id);
+      const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+      const num = (v) => state.lang === 'bn' ? String(v).replace(/\d/g, (d) => BN[d]) : String(v);
+      const tr = (k) => (TXT[state.lang] || TXT.en)[k];
+      const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+      }
+
+      // Hide install button permanently inside installed PWA
+      function isStandalonePWA() {
+        return (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches ||
+          window.navigator.standalone === true ||
+          document.referrer.indexOf('android-app://') === 0
+        );
+      }
+
+      function syncInstallVisibility() {
+        const btn = $('installBtn');
+        if (isStandalonePWA() || !deferredPrompt) btn.classList.add('hidden');
+        else btn.classList.remove('hidden');
+      }
+
+      function syncNetworkBadge() {
+        $('offlineText').textContent = navigator.onLine ? tr('online') : tr('offline');
+      }
+
+      function renderLang() {
+        document.documentElement.lang = state.lang;
+        $('daysLabel').textContent = tr('daysLabel');
+        $('resetBtn').textContent = tr('resetBtn');
+        $('installLabel').textContent = tr('install');
+        $('tabCountdown').textContent = tr('tabCountdown');
+        $('tabCalendar').textContent = tr('tabCalendar');
+        $('tabSettings').textContent = tr('tabSettings');
+        $('langLabel').textContent = tr('lang');
+        $('startLabel').textContent = tr('start');
+        $('saveStartBtn').textContent = tr('saveStart');
+        $('wipeBtn').textContent = tr('wipe');
+        $('wipeText').textContent = tr('wipeText');
+        $('wipeCancelBtn').textContent = tr('no');
+        $('wipeYesBtn').textContent = tr('yesErase');
+        $('resetModalTitle').textContent = tr('resetTitle');
+        $('resetModalText').textContent = tr('resetText');
+        $('cancelResetBtn').textContent = tr('no');
+        $('confirmResetBtn').textContent = tr('yesReset');
+        $('legClean').textContent = tr('legClean');
+        $('legReset').textContent = tr('legReset');
+        $('legToday').textContent = tr('legToday');
+        $('langBn').classList.toggle('active', state.lang === 'bn');
+        $('langEn').classList.toggle('active', state.lang === 'en');
+        $('backupLabel').textContent = tr('backupLabel');
+        $('exportLabel').textContent = tr('exportLabel');
+        $('importLabel').textContent = tr('importLabel');
+        $('storageInfo').textContent = idbReady ? tr('storageBoth') : tr('storageLocal');
+        syncNetworkBadge();
+      }
+
+      function tick() {
+        const elapsed = Math.max(0, Date.now() - state.start);
+        if (elapsed > state.best) state.best = elapsed;
+
+        const secTotal = Math.floor(elapsed / 1000);
+        const days = Math.floor(secTotal / 86400);
+        const hrs = Math.floor((secTotal % 86400) / 3600);
+        const mins = Math.floor((secTotal % 3600) / 60);
+        const secs = secTotal % 60;
+
+        $('daysValue').textContent = num(days);
+        $('hmsValue').textContent = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+
+        const dayProgress = (elapsed % 86400000) / 86400000;
+        $('ringFill').setAttribute('stroke-dashoffset', String(CIRC * (1 - dayProgress)));
+
+        const bestDays = Math.floor(state.best / 86400000);
+        $('metaLine').innerHTML = `${tr('best')}: <b>${num(bestDays)}</b> · ${tr('resets')}: <b>${num(state.resets)}</b>`;
+      }
+
+      function getDayStatus(d) {
+        const key = dayKey(d);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const startDay = new Date(state.start); startDay.setHours(0, 0, 0, 0);
+
+        if (state.relapseDates.includes(key)) return { cls: 'relapse', label: tr('statusRelapse') };
+        if (d.getTime() > today.getTime()) return { cls: '', label: tr('statusFuture') };
+        if (d.getTime() >= startDay.getTime()) return { cls: 'clean', label: tr('statusClean') };
+        return { cls: '', label: tr('statusNone') };
+      }
+
+      function renderCalendar() {
+        const monthDate = new Date(calYear, calMonth, 1);
+        $('calTitle').textContent = monthDate.toLocaleDateString(
+          state.lang === 'bn' ? 'bn-BD' : 'en-US',
+          { month: 'long', year: 'numeric' }
+        );
+
+        $('calWeekdays').innerHTML = tr('weekdays').map((w) => `<span>${w}</span>`).join('');
+
+        const firstDay = monthDate.getDay();
+        const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const todayKey = dayKey(today);
+
+        if (!selectedDateKey) selectedDateKey = todayKey;
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-cell empty"></div>';
+        }
+        for (let day = 1; day <= totalDays; day++) {
+          const d = new Date(calYear, calMonth, day);
+          const key = dayKey(d);
+          const info = getDayStatus(d);
+          const classes = ['cal-cell'];
+          if (info.cls) classes.push(info.cls);
+          if (key === todayKey) classes.push('today');
+          if (key === selectedDateKey) classes.push('selected');
+          html += `<button type="button" class="${classes.join(' ')}" data-key="${key}">${num(day)}</button>`;
+        }
+        $('calGrid').innerHTML = html;
+
+        // Detail line
+        const parts = selectedDateKey.split('-').map(Number);
+        const selD = new Date(parts[0], parts[1] - 1, parts[2]);
+        const selInfo = getDayStatus(selD);
+        $('calDetailDate').textContent = selD.toLocaleDateString(
+          state.lang === 'bn' ? 'bn-BD' : 'en-US',
+          { day: 'numeric', month: 'long', year: 'numeric' }
+        );
+        $('calDetailStatus').textContent = selInfo.label;
+      }
+
+      function syncStartInput() {
+        const d = new Date(state.start);
+        $('startInput').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        $(`view-${tab}`).classList.add('active');
+        document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+        if (tab === 'calendar') renderCalendar();
+        if (tab === 'settings') {
+          syncStartInput();
+          $('wipeConfirm').classList.remove('show');
+        }
+      }
+
+      // Bottom bar events
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Calendar events
+      $('calPrevBtn').addEventListener('click', () => {
+        calMonth -= 1;
+        if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+        renderCalendar();
+      });
+      $('calNextBtn').addEventListener('click', () => {
+        calMonth += 1;
+        if (calMonth > 11) { calMonth = 0; calYear += 1; }
+        renderCalendar();
+      });
+      $('calGrid').addEventListener('click', (e) => {
+        const cell = e.target.closest('.cal-cell[data-key]');
+        if (!cell) return;
+        selectedDateKey = cell.dataset.key;
+        renderCalendar();
+      });
+
+      // Settings events
+      $('langBn').addEventListener('click', () => {
+        state.lang = 'bn';
+        save();
+        renderLang();
+        tick();
+        renderCalendar();
+      });
+      $('langEn').addEventListener('click', () => {
+        state.lang = 'en';
+        save();
+        renderLang();
+        tick();
+        renderCalendar();
+      });
+      $('saveStartBtn').addEventListener('click', () => {
+        const val = $('startInput').value;
+        if (!val) return;
+        const ts = new Date(val).getTime();
+        if (!Number.isNaN(ts) && ts <= Date.now()) {
+          state.start = ts;
+          save();
+          tick();
+          renderCalendar();
+          toast(tr('savedToast'));
+        }
+      });
+
+      $('wipeBtn').addEventListener('click', () => $('wipeConfirm').classList.add('show'));
+      $('wipeCancelBtn').addEventListener('click', () => $('wipeConfirm').classList.remove('show'));
+      $('wipeYesBtn').addEventListener('click', () => {
+        state = defaultState();
+        save();
+        renderLang();
+        tick();
+        renderCalendar();
+        syncStartInput();
+        $('wipeConfirm').classList.remove('show');
+        toast(tr('wipedToast'));
+      });
+
+      // Reset modal
+      const closeReset = () => $('resetModal').classList.remove('open');
+      $('resetBtn').addEventListener('click', () => $('resetModal').classList.add('open'));
+      $('cancelResetBtn').addEventListener('click', closeReset);
+      $('resetModal').addEventListener('click', (e) => { if (e.target.id === 'resetModal') closeReset(); });
+      $('confirmResetBtn').addEventListener('click', () => {
+        const elapsed = Math.max(0, Date.now() - state.start);
+        if (elapsed > state.best) state.best = elapsed;
+        const tk = dayKey(new Date());
+        if (!state.relapseDates.includes(tk)) state.relapseDates.push(tk);
+        state.start = Date.now();
+        state.resets += 1;
+        save();
+        tick();
+        renderCalendar();
+        closeReset();
+        toast(tr('resetToast'));
+      });
+
+      // PWA install flow
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        syncInstallVisibility();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        syncInstallVisibility();
+      });
+      try {
+        window.matchMedia('(display-mode: standalone)').addEventListener('change', syncInstallVisibility);
+      } catch (e) {}
+
+      $('installBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch (e) {}
+        deferredPrompt = null;
+        syncInstallVisibility();
+      });
+
+      window.addEventListener('online', syncNetworkBadge);
+      window.addEventListener('offline', syncNetworkBadge);
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Export all data as JSON backup
+      $('exportBtn').addEventListener('click', () => {
+        const payload = Object.assign({ version: 1, exportedAt: new Date().toISOString() }, state);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `nofap-backup-${dayKey(new Date())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast(tr('exportedToast'));
+      });
+
+      // Import JSON backup & save into both IndexedDB and localStorage
+      $('importBtn').addEventListener('click', () => $('importFile').click());
+      $('importFile').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = normalizeState(JSON.parse(String(reader.result)));
+            if (!parsed) throw new Error('Invalid');
+            state = parsed;
+            save();
+            renderLang();
+            tick();
+            renderCalendar();
+            syncStartInput();
+            toast(tr('importedToast'));
+          } catch (err) {
+            toast(tr('badJsonToast'));
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      renderLang();
+      tick();
+      renderCalendar();
+      syncStartInput();
+      syncInstallVisibility();
+
+      // Auto-recover from IndexedDB if localStorage was cleared, or mirror local -> IndexedDB
+      (async () => {
+        const idbState = await readIDB();
+        const localState = readLocal();
+        if (idbState && !localState) {
+          state = idbState;
+          writeLocal(state);
+        } else if (idbState && localState && idbState.best > localState.best && idbState.resets >= localState.resets) {
+          state = idbState;
+          writeLocal(state);
+        } else {
+          await writeIDB(state);
+        }
+        renderLang();
+        tick();
+        renderCalendar();
+        syncStartInput();
+      })();
+
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
